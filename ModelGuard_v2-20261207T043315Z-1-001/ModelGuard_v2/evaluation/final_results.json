@@ -1,0 +1,19 @@
+{
+  "macro_f1_fresh_mean": 0.8532262959431357,
+  "macro_f1_fresh_std": 0.02486624375011472,
+  "original_mean": 0.7288982970469314,
+  "original_std": 0.02156558718395415,
+  "n_shards": 5,
+  "runs_per_shard": 200,
+  "thresholds": [
+    0.9000000000000002,
+    0.20000000000000004,
+    0.1,
+    0.7000000000000002,
+    0.6000000000000002,
+    0.9000000000000002,
+    0.1
+  ],
+  "leakage_rule": "max_feature_target_corr >= 0.90",
+  "overfitting_filter": "acc_gap>=0.08 OR params/n_train>=50 OR val_loss_rise>=0.05"
+}

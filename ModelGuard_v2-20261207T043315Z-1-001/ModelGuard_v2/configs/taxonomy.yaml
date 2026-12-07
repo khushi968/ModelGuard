@@ -1,0 +1,76 @@
+# ModelGuard failure taxonomy v1 (tabular classification)
+# Multi-label: an experiment can have 0..2 of these. "healthy" = none present.
+# Each entry: definition, how we INDUCE it (label known by construction),
+# the observable signals a diagnoser should use, and ranked repair actions.
+
+version: 1
+
+failures:
+  overfitting:
+    definition: Model memorises training data; large train-validation gap.
+    recipe: Small training set (150-400 rows), large network, no regularisation (alpha=0), many epochs, many noisy features.
+    signals: [train_val_acc_gap, val_loss_rising_while_train_loss_falls, small_n_samples, high_params_per_sample]
+    fixes:
+      - Add regularisation (L2 / weight decay, dropout)
+      - Collect more training data or use augmentation
+      - Reduce model capacity
+      - Use early stopping on validation loss
+      - Use cross-validation to confirm the gap
+
+  underfitting:
+    definition: Model too simple or under-trained; both train and validation are poor.
+    recipe: Tiny network (1-3 hidden units), very low learning rate or very few epochs, on a non-trivial problem.
+    signals: [low_train_acc, low_val_acc, small_train_val_gap, loss_plateau_high]
+    fixes:
+      - Increase model capacity
+      - Train longer or raise the learning rate
+      - Engineer better features
+      - Reduce regularisation
+
+  divergence:
+    definition: Optimisation unstable; loss explodes, oscillates or becomes NaN.
+    recipe: Learning rate far too high (SGD, lr 2-50).
+    signals: [loss_increasing, loss_nan_or_inf, high_loss_variance, accuracy_near_chance]
+    fixes:
+      - Lower the learning rate (10x steps)
+      - Use gradient clipping
+      - Standardise input features
+      - Switch to Adam or add a warm-up schedule
+
+  class_imbalance:
+    definition: Skewed class distribution; accuracy hides poor minority-class performance.
+    recipe: Class weights 90-98% majority.
+    signals: [high_majority_fraction, accuracy_close_to_majority_baseline, low_minority_recall]
+    fixes:
+      - Use class weights or resampling (SMOTE / undersampling)
+      - Evaluate with F1 / PR-AUC / balanced accuracy, not accuracy
+      - Tune the decision threshold
+
+  label_noise:
+    definition: A meaningful fraction of training labels are wrong.
+    recipe: Randomly flip 15-40% of TRAINING labels only.
+    signals: [low_train_acc_ceiling, noisy_train_loss_floor, val_better_than_train]
+    fixes:
+      - Audit and clean labels (confident learning)
+      - Use noise-robust loss or label smoothing
+      - Remove high-loss samples after a first pass
+
+  data_leakage:
+    definition: A feature encodes the target; metrics are implausibly good.
+    recipe: Append a feature equal to the label plus tiny noise, in train and validation.
+    signals: [near_perfect_val_acc_from_epoch_1, extremely_fast_convergence, one_dominant_feature]
+    fixes:
+      - Inspect feature importance for a dominant feature
+      - Remove features unavailable at prediction time
+      - Rebuild the split (group / time-based) and re-evaluate
+
+  distribution_shift:
+    definition: Validation data is drawn from a different distribution than training data.
+    recipe: Shift mean and scale of validation features after the split.
+    signals: [val_much_worse_than_train_from_early_epochs, feature_distribution_distance, no_val_loss_improvement]
+    fixes:
+      - Re-split so train and validation share a distribution
+      - Apply domain adaptation or re-weighting
+      - Monitor feature drift (KS test / PSI)
+
+# Planned for later weeks (needs PyTorch generator): vanishing_gradients, exploding_gradients

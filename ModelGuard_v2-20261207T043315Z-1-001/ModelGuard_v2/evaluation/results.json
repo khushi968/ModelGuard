@@ -1,0 +1,75 @@
+{
+  "preset": "quick",
+  "seeds": [
+    0,
+    1
+  ],
+  "table": {
+    "rule-based baseline": {
+      "own": 0.7161187831776067,
+      "ood": 0.6925044680108338,
+      "real": 0.6241232355855438
+    },
+    "model, original data only": {
+      "own": 0.9783549783549784,
+      "ood": 0.7814296927393622,
+      "real": 0.6075519933010352
+    },
+    "model, mixed training": {
+      "own": 0.9367924828794394,
+      "ood": 0.906000818870433,
+      "real": 0.7038415047022465
+    }
+  },
+  "sizes": {
+    "orig": 400,
+    "mix": 400,
+    "ood_test": 200,
+    "real_test": 200
+  },
+  "per_label_real": {
+    "overfitting": {
+      "precision": 0.26436781609195403,
+      "recall": 0.8846153846153846,
+      "f1": 0.40707964601769914,
+      "support": 26
+    },
+    "underfitting": {
+      "precision": 0.8928571428571429,
+      "recall": 0.7575757575757576,
+      "f1": 0.819672131147541,
+      "support": 33
+    },
+    "divergence": {
+      "precision": 1.0,
+      "recall": 0.8695652173913043,
+      "f1": 0.9302325581395349,
+      "support": 23
+    },
+    "class_imbalance": {
+      "precision": 0.4406779661016949,
+      "recall": 0.9629629629629629,
+      "f1": 0.6046511627906976,
+      "support": 27
+    },
+    "label_noise": {
+      "precision": 0.8787878787878788,
+      "recall": 0.8055555555555556,
+      "f1": 0.8405797101449275,
+      "support": 36
+    },
+    "data_leakage": {
+      "precision": 0.1953125,
+      "recall": 0.9615384615384616,
+      "f1": 0.3246753246753247,
+      "support": 26
+    },
+    "distribution_shift": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 29
+    }
+  },
+  "minutes": 3.4
+}
